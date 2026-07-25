@@ -1,0 +1,42 @@
+{
+  "name": "oracle-advisor",
+  "version": "0.2.0",
+  "description": "Skill-driven review and safe saved-session follow-ups for Codex, powered by steipete/oracle.",
+  "author": {
+    "name": "Nguyen Xuan Phu",
+    "email": "conlatdat88@gmail.com",
+    "url": "https://github.com/cona88"
+  },
+  "homepage": "https://github.com/cona88/oracle-advisor#readme",
+  "repository": "https://github.com/cona88/oracle-advisor",
+  "license": "MIT",
+  "keywords": [
+    "oracle",
+    "code-review",
+    "architecture",
+    "second-opinion",
+    "session-followup",
+    "mcp"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Oracle Advisor",
+    "shortDescription": "Independent design and implementation review",
+    "longDescription": "A personal, skill-driven wrapper for independent plan, implementation, and debugging review. It can safely continue saved Oracle sessions through a preview-bound oracle_followup tool. Live calls can send selected files to an external model, write local Oracle sessions, and control a browser after explicit approval.",
+    "developerName": "Nguyen Xuan Phu",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write",
+      "Network",
+      "Browser"
+    ],
+    "defaultPrompt": [
+      "Ask Oracle to challenge this implementation plan.",
+      "Ask Oracle to review my completed code for defects.",
+      "Continue the prior Oracle session with this new evidence."
+    ]
+  },
+  "mcpServers": "./.mcp.json"
+}

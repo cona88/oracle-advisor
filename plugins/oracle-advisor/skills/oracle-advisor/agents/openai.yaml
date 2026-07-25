@@ -1,0 +1,16 @@
+interface:
+  display_name: "Oracle Advisor"
+  short_description: "Independent review and safe session follow-ups"
+  default_prompt: "Use $oracle-advisor to challenge this plan or continue the matching Oracle session."
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "oracle"
+      description: "Oracle second-model consultation server"
+      transport: "stdio"
+    - type: "mcp"
+      value: "oracle-followup"
+      description: "Preview-bound continuation of saved Oracle sessions"
+      transport: "stdio"
+policy:
+  allow_implicit_invocation: true

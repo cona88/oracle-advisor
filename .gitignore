@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+node_modules/
+coverage/
+*.log
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+
+# Oracle and browser state must never enter the repository.
+.oracle/
+browser-profile/
+sessions/
+artifacts/
