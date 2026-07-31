@@ -33,6 +33,22 @@ Immediately before a live call, approved attachments are copied into a randomly 
 
 The follow-up wrapper passes `--retain-hours 0` on both preview and execute so neither phase automatically prunes older Oracle sessions. Inspect retention before sensitive use. Preview old sessions before any explicit scoped cleanup, and never delete the Oracle home broadly without an explicit user request.
 
+## Duplicate-tab recovery
+
+`oracle_recover` inspects live ChatGPT tabs on Chrome DevTools endpoints already
+recorded by Oracle. Inspection returns only targets matching the exact saved
+browser session/workspace and can include tab titles, model/state, turn counts,
+conversation URLs, and short answer snippets. This data stays local to the MCP
+result; no prompt is sent and no model call is made.
+
+Targeted harvest requires the exact ephemeral target ID and a fingerprint of
+the immediately inspected state. It rechecks both, refuses incomplete or
+changed targets, and invokes Oracle with `--no-recover` so a missing target
+cannot cause another tab to open. A successful harvest updates the saved
+session's local browser-harvest metadata and may persist the selected target ID,
+URL, answer, and timestamp under `~/.oracle/sessions`. Rediscover target IDs on
+every recurrence rather than treating a prior ID as durable.
+
 ## Package execution
 
 The plugin launches `npx -y @steipete/oracle@0.16.1 oracle-mcp`. First use can contact npm and execute downloaded code. The top-level version is pinned, but transitive dependencies are not integrity-locked by this plugin.

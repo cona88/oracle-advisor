@@ -10,7 +10,7 @@ dependencies:
       transport: "stdio"
     - type: "mcp"
       value: "oracle-followup"
-      description: "Preview-bound continuation of saved Oracle sessions"
+      description: "Preview-bound continuation and targeted browser-result recovery"
       transport: "stdio"
 policy:
   allow_implicit_invocation: true

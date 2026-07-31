@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.1
+
+- Added the local `oracle_recover` MCP tool for stale or unexpected browser
+  harvests caused by duplicate ChatGPT tabs sharing one conversation URL.
+- Added workspace-bound target inspection that preserves every matching CDP
+  target and exposes state, model, turn count, and the last-answer snippet.
+- Added fingerprint-bound targeted harvest with `--browser-tab <targetId>` and
+  `--no-recover`; it sends no prompt, makes no model call, and never chooses a
+  tab from URL alone.
+- Added fail-closed checks for changed/closed/not-ready targets, unsafe session
+  or target IDs, non-browser sessions, and workspace mismatch.
+- Expanded the regression suite from fifteen to twenty cases.
+
 ## 0.2.0
 
 - Added the local `oracle_followup` MCP tool for saved Oracle conversations.

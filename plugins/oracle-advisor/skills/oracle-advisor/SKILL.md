@@ -40,8 +40,9 @@ For `FOLLOWUP`, also read [followup.md](references/followup.md) before calling a
 6. Present the preview and persistence notice, then wait for explicit approval.
 7. After approval, make one unchanged live `consult` call for the four initial modes. For `FOLLOWUP`, call only `oracle_followup` with `operation: "execute"` and the preview token as specified below. Do not silently switch providers or expand files.
 8. If a long call detaches or appears idle, inspect it with the Oracle `sessions` tool. Reattach or read the existing session; do not start a duplicate.
-9. Verify each actionable claim locally. Run proportionate tests or inspections before accepting it.
-10. Report Oracle's verdict, the verified findings, rejected or unresolved advice, and Codex's final recommendation. Label any remaining uncertainty.
+9. If a browser harvest returns stale PRE_CODE content, an unexpected answer, or content that disagrees with the visible completed tab, use `oracle_recover` before retrying. Call `operation: "inspect"` for the exact saved session/workspace, compare every candidate's state, model, turn count, and `lastAssistantSnippet`, then harvest exactly one unchanged completed target using its `targetId` and fingerprint. Never choose by shared URL, never reuse an old target ID, and never create a new consultation for this recovery.
+10. Verify each actionable claim locally. Run proportionate tests or inspections before accepting it.
+11. Report Oracle's verdict, the verified findings, rejected or unresolved advice, and Codex's final recommendation. Label any remaining uncertainty.
 
 Limit normal use to one initial consultation. For an ambiguous decision on a browser route, plan at most one targeted `browserFollowUps` challenge in the same call. Start another consultation only for materially new evidence or an explicit user request.
 
@@ -60,6 +61,7 @@ Limit normal use to one initial consultation. For an ambiguous decision on a bro
 
 - Use `consult` for advice and review.
 - Use `sessions` only to recover or inspect Oracle runs.
+- Use `oracle_recover` only to rediscover duplicate live browser targets and harvest one explicitly inspected, fingerprint-bound completed answer. It sends no new prompt; successful harvest updates local Oracle session metadata.
 - Use `oracle_followup` only for a preview-bound continuation of a saved session. It must not replace the initial `consult`.
 - Do not use `project_sources` unless the user explicitly asks to mutate a ChatGPT Project source list.
 - Image-generation tools are outside this skill's review workflow.

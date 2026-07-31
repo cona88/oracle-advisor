@@ -7,6 +7,8 @@
 - phân xử các giả thuyết debug hoặc trade-off kiến trúc;
 - đưa ý kiến thứ hai khi Codex bị kẹt;
 - tiếp tục đúng session Oracle cũ khi có bằng chứng hoặc câu hỏi nối tiếp.
+- khôi phục đúng câu trả lời khi nhiều Chrome tab trùng URL nhưng chứa trạng
+  thái PRE_CODE/POST_CODE khác nhau.
 
 Plugin kết hợp hai phần:
 
@@ -62,6 +64,23 @@ Các bảo vệ được tích hợp:
 - không retry tự động khi timeout hoặc chưa rõ prompt đã được gửi hay chưa.
 
 Sau khi một follow-up thành công, Codex dùng `childSessionId` làm parent cho lượt tiếp theo.
+
+## Khôi phục browser result khi tab bị trùng
+
+Nếu kết quả harvest cũ, sai mode, hoặc khác câu trả lời đang thấy trong Chrome,
+Codex phải dùng `oracle_recover` trước khi retry:
+
+1. gọi `operation: "inspect"` với exact `sessionId` và `workspaceRoot`;
+2. so sánh mọi candidate theo `state`, model, số turn và
+   `lastAssistantSnippet`; không chọn chỉ vì URL trùng;
+3. gọi `operation: "harvest"` với exact `targetId`, fingerprint vừa inspect và
+   `confirmTargetSelection: true`.
+
+Tool sẽ kiểm tra lại target/fingerprint ngay trước harvest, rồi gọi Oracle với
+`--browser-tab <targetId> --no-recover`. Nó không gửi prompt mới, không gọi model
+và không phát sinh chi phí model; tuy nhiên nó cập nhật harvest metadata trong
+session local. Target ID là dữ liệu tạm thời: phải rediscover ở mỗi lần lỗi,
+không tái sử dụng ID từ lần trước.
 
 ## Cấu hình mô hình
 

@@ -1,6 +1,6 @@
 {
   "name": "oracle-advisor",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Skill-driven review and safe saved-session follow-ups for Codex, powered by steipete/oracle.",
   "author": {
     "name": "Nguyen Xuan Phu",
@@ -22,7 +22,7 @@
   "interface": {
     "displayName": "Oracle Advisor",
     "shortDescription": "Independent design and implementation review",
-    "longDescription": "A personal, skill-driven wrapper for independent plan, implementation, and debugging review. It can safely continue saved Oracle sessions through a preview-bound oracle_followup tool. Live calls can send selected files to an external model, write local Oracle sessions, and control a browser after explicit approval.",
+    "longDescription": "A personal, skill-driven wrapper for independent plan, implementation, and debugging review. It can safely continue saved Oracle sessions through a preview-bound oracle_followup tool and recover stale browser results through explicit CDP-target selection. Live calls can send selected files to an external model, write local Oracle sessions, and control a browser after explicit approval.",
     "developerName": "Nguyen Xuan Phu",
     "category": "Productivity",
     "capabilities": [

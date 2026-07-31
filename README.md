@@ -10,6 +10,8 @@ It can:
 - review completed code and diffs;
 - help arbitrate architecture and debugging decisions;
 - continue a saved Oracle conversation with materially new evidence;
+- recover the correct completed answer when duplicate Chrome tabs share one
+  ChatGPT conversation URL;
 - require a preview and explicit approval before every live follow-up.
 
 The plugin runs locally. It does not provide or operate a hosted Oracle service.
@@ -59,6 +61,9 @@ provider and browser configuration.
 - Attachments are restricted to exact files inside the active workspace.
 - The wrapper rejects likely credentials, symlinks, changed files, changed
   configuration, stale parent sessions, and reused approval tokens.
+- Duplicate-tab recovery rediscovers live CDP targets, refuses URL-only
+  selection, binds the chosen target's visible state with a fingerprint, and
+  harvests with `--no-recover` so it cannot open another tab.
 - Oracle output is advisory; Codex must verify it against current code and tests.
 
 Read [Privacy](plugins/oracle-advisor/PRIVACY.md) before using the plugin with

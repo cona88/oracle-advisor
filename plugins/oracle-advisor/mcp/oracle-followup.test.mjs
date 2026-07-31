@@ -699,7 +699,7 @@ test("session, path, secret, and shell-like prompt boundaries fail safely", asyn
   assert.equal(args[args.indexOf("--prompt") + 1], prompt);
 });
 
-test("MCP server initializes and lists exactly oracle_followup", async (t) => {
+test("MCP server initializes and lists follow-up plus recovery tools", async (t) => {
   const server = path.join(thisDir, "oracle-followup.mjs");
   const child = spawn(process.execPath, [server], {
     cwd: thisDir,
@@ -760,7 +760,9 @@ test("MCP server initializes and lists exactly oracle_followup", async (t) => {
   assert.equal(responses.length, 3);
   assert.equal(responses[0].result.serverInfo.name, "oracle-advisor-followup");
   assert.deepEqual(responses[1].result, {});
-  assert.equal(responses[2].result.tools.length, 1);
-  assert.equal(responses[2].result.tools[0].name, "oracle_followup");
+  assert.deepEqual(
+    responses[2].result.tools.map((tool) => tool.name),
+    ["oracle_followup", "oracle_recover"],
+  );
   child.stdin.end();
 });

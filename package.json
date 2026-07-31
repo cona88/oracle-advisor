@@ -1,10 +1,10 @@
 {
   "name": "oracle-advisor-codex-marketplace",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "Public Codex marketplace for the Oracle Advisor plugin.",
   "scripts": {
-    "test": "node --test plugins/oracle-advisor/mcp/oracle-followup.test.mjs"
+    "test": "node --test plugins/oracle-advisor/mcp/*.test.mjs"
   },
   "engines": {
     "node": ">=24"

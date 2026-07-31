@@ -6,8 +6,12 @@ import {
   createFollowupService,
   toolResult,
 } from "./oracle-followup-core.mjs";
+import {
+  ORACLE_RECOVER_TOOL,
+  createRecoveryService,
+} from "./oracle-recovery-core.mjs";
 
-const SERVER_VERSION = "0.2.0";
+const SERVER_VERSION = "0.2.1";
 const MAX_INPUT_LINE_BYTES = 1024 * 1024;
 const SUPPORTED_PROTOCOL_VERSIONS = [
   "2025-06-18",
@@ -25,6 +29,7 @@ const LOG_LEVELS = [
   "emergency",
 ];
 const service = createFollowupService();
+const recoveryService = createRecoveryService();
 const running = new Map();
 
 let inputBuffer = "";
@@ -95,7 +100,8 @@ async function handleRequest(message) {
       },
       instructions:
         "Call oracle_followup with operation=preview first. " +
-        "Only after the user approves that preview, call operation=execute with the single-use token.",
+        "Only after the user approves that preview, call operation=execute with the single-use token. " +
+        "If a browser session returns stale or unexpected content, call oracle_recover operation=inspect, compare every matching target, then harvest one exact unchanged target.",
     });
     return;
   }
@@ -117,12 +123,16 @@ async function handleRequest(message) {
   }
 
   if (method === "tools/list") {
-    sendResult(id, { tools: [ORACLE_FOLLOWUP_TOOL] });
+    sendResult(id, { tools: [ORACLE_FOLLOWUP_TOOL, ORACLE_RECOVER_TOOL] });
     return;
   }
 
   if (method === "tools/call") {
-    if (message.params?.name !== ORACLE_FOLLOWUP_TOOL.name) {
+    const toolName = message.params?.name;
+    if (
+      toolName !== ORACLE_FOLLOWUP_TOOL.name &&
+      toolName !== ORACLE_RECOVER_TOOL.name
+    ) {
       sendError(id, -32602, `Unknown tool: ${message.params?.name ?? ""}`);
       return;
     }
@@ -130,7 +140,9 @@ async function handleRequest(message) {
     let progress = 0;
     running.set(String(id), controller);
     try {
-      const result = await service.call(message.params?.arguments ?? {}, {
+      const selectedService =
+        toolName === ORACLE_RECOVER_TOOL.name ? recoveryService : service;
+      const result = await selectedService.call(message.params?.arguments ?? {}, {
         signal: controller.signal,
         onHeartbeat: () =>
           heartbeat(

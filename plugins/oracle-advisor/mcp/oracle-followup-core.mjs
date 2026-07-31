@@ -100,7 +100,8 @@ const DENIED_EXTENSIONS = new Set([
   ".kdbx",
 ]);
 
-const SAFE_SESSION_RE = /^(?:resp_[A-Za-z0-9]+|[a-z0-9]+(?:-[a-z0-9]+)*)$/;
+export const SAFE_SESSION_RE =
+  /^(?:resp_[A-Za-z0-9]+|[a-z0-9]+(?:-[a-z0-9]+)*)$/;
 const SAFE_MODEL_RE = /^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$/;
 const SAFE_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+){1,7}$/;
 
@@ -399,7 +400,7 @@ async function sha256File(filePath, maxBytes = Number.POSITIVE_INFINITY) {
   return { sha256: hash.digest("hex"), size: bytes };
 }
 
-async function canonicalWorkspace(workspaceRoot) {
+export async function canonicalWorkspace(workspaceRoot) {
   const requested = requiredString(workspaceRoot, "workspaceRoot", 4_096);
   rejectUnsafeWindowsPath(requested, "workspaceRoot");
   if (!path.isAbsolute(requested)) {
@@ -737,7 +738,7 @@ async function readModelRuns(parentSessionDir) {
   return runs;
 }
 
-async function parentMetadata(sessionId, env) {
+export async function parentMetadata(sessionId, env) {
   if (sessionId.startsWith("resp_")) {
     return {
       meta: undefined,
@@ -890,7 +891,7 @@ function metadataTimestamp(meta) {
   return Number.isFinite(timestamp) ? timestamp : 0;
 }
 
-function metadataMatchesWorkspace(meta, workspaceRoot) {
+export function metadataMatchesWorkspace(meta, workspaceRoot) {
   if (typeof meta?.cwd !== "string" || !path.isAbsolute(meta.cwd)) return false;
   return (
     normalizeForComparison(path.resolve(meta.cwd)) ===

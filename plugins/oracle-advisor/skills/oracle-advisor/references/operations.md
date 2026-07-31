@@ -88,6 +88,31 @@ Long browser-backed consultations can legitimately take several minutes. If a ca
 
 Do not mask partial failures as consensus in multi-model consultations.
 
+### Duplicate-tab target recovery
+
+Multiple Chrome CDP targets can temporarily expose the same
+`chatgpt.com/c/...` URL while holding different rendered conversation states.
+The saved URL/session name therefore does not prove which tab contains the
+newest completed answer.
+
+If harvested content is stale, has the wrong review mode, or disagrees with the
+completed answer visible in Chrome:
+
+1. call `oracle_recover` with `operation: "inspect"`, exact `sessionId`, and
+   exact `workspaceRoot`;
+2. inspect every returned target; select using completed state, expected model,
+   turn count, and `lastAssistantSnippet`, never URL alone;
+3. call `operation: "harvest"` with that candidate's exact `targetId`,
+   `candidateFingerprint`, and `confirmTargetSelection: true`;
+4. verify the recovered answer locally, then discard the target ID.
+
+The tool re-inspects immediately before harvest and fails if the target closed,
+changed, is still running, or no longer matches the session. It passes
+`--no-recover`, so it cannot reopen the conversation or create a replacement
+tab. This path sends no prompt and makes no model call. Do not retry Oracle,
+start a new session, or wait again until this targeted recovery path has been
+exhausted.
+
 For a saved-session continuation, always prefer `oracle_followup` over constructing a raw CLI command. Its preview resolves the upstream session first, binds the prompt, model selection, exact file hashes, all effective Oracle config, parent metadata/effective response ID, and relevant route environment to a short-lived token, and consumes the token before launch. Live execution uses checked private file copies and never retries a follow-up.
 
 The wrapper starts follow-ups with explicit API routing. Oracle switches to browser continuation only after it verifies that the parent is a saved browser session. Raw `resp_` IDs require an explicit child API model. Saved browser sessions inherit their existing ChatGPT conversation, private Oracle profile, and model.
