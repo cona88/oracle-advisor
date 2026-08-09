@@ -1,11 +1,21 @@
 # Changelog
 
-## Unreleased
+## 0.2.2
 
-- Gave the primary Oracle MCP server a 120-second startup window so cold `npx`
+- Gave the primary Oracle MCP server a 300-second startup window so cold `npx`
   startup does not leave it pending or absent from a new thread.
 - Gave primary Oracle consultations a 7,200-second tool timeout so browser-model
   runs lasting roughly 70 minutes can complete without a host-side timeout.
+- Replaced the old `@steipete/oracle@0.16.1` pin with a checksum-bound runtime
+  built from upstream commit `573b6c7d87e8d2ea9556f2a9596585975017e1de`.
+  It includes issue #353's Extra High/Pro separation and issue #361's support
+  for ChatGPT's new `Advanced` -> `Effort` submenu.
+- Added the explicit `pro` browser-effort route for GPT-5.6 Sol. Pro selection
+  fails closed if the UI does not confirm it before prompt submission.
+- Classified `browser.runtime.promptSubmitted=false` as a pre-submit failure,
+  not a running, recoverable, or continuable Oracle turn. Follow-up and browser
+  recovery reject it locally without calling Oracle.
+- Expanded the regression suite from twenty to twenty-four cases.
 
 ## 0.2.1
 

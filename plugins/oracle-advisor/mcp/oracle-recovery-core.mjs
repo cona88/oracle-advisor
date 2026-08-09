@@ -7,6 +7,7 @@ import {
   FollowupError,
   ORACLE_PACKAGE,
   SAFE_SESSION_RE,
+  browserPromptWasNotSubmitted,
   canonicalWorkspace,
   metadataMatchesWorkspace,
   parentMetadata,
@@ -298,6 +299,13 @@ async function recoveryContext(input, env) {
     throw new FollowupError(
       "WORKSPACE_MISMATCH",
       "The saved Oracle session is not bound to this exact workspaceRoot.",
+    );
+  }
+  if (browserPromptWasNotSubmitted(parent.meta)) {
+    throw new FollowupError(
+      "BROWSER_PROMPT_NOT_SUBMITTED",
+      "This browser session stopped before ChatGPT received a prompt. There is no pending Oracle answer to inspect, reattach, or harvest.",
+      { sessionId, promptSubmitted: false },
     );
   }
   if (parent.meta.mode !== "browser") {

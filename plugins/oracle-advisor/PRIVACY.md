@@ -49,6 +49,16 @@ session's local browser-harvest metadata and may persist the selected target ID,
 URL, answer, and timestamp under `~/.oracle/sessions`. Rediscover target IDs on
 every recurrence rather than treating a prior ID as durable.
 
+A saved browser session with `browser.runtime.promptSubmitted=false` contains
+no submitted Oracle turn. The plugin refuses follow-up and recovery locally for
+that session; it does not wait, reattach, harvest, or imply provider cost.
+
 ## Package execution
 
-The plugin launches `npx -y @steipete/oracle@0.16.1 oracle-mcp`. First use can contact npm and execute downloaded code. The top-level version is pinned, but transitive dependencies are not integrity-locked by this plugin.
+The plugin launches a vendored Oracle package built from upstream commit
+`573b6c7d87e8d2ea9556f2a9596585975017e1de`. Before execution it verifies the
+tarball against SHA-256
+`e8643380d2987687282abeb26c9d5c63ba55489b8df6e7cd317033af4cac46e0`.
+First use can contact npm to install and execute runtime dependencies. The
+top-level Oracle artifact is content-bound, but transitive dependencies are not
+fully integrity-locked by this plugin.

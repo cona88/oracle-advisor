@@ -10,6 +10,8 @@ It can:
 - review completed code and diffs;
 - help arbitrate architecture and debugging decisions;
 - continue a saved Oracle conversation with materially new evidence;
+- select ChatGPT's current GPT-5.6 Sol `Pro` effort through
+  `Advanced` → `Effort`, failing before submission if Pro cannot be confirmed;
 - recover the correct completed answer when duplicate Chrome tabs share one
   ChatGPT conversation URL;
 - require a preview and explicit approval before every live follow-up.
@@ -58,6 +60,8 @@ provider and browser configuration.
 - Live consultations require explicit approval of files, route, model, cost
   information, browser behavior, and local persistence.
 - `oracle_followup` uses preview → single-use token → execute.
+- A browser session with `promptSubmitted=false` is treated as a pre-submit
+  configuration failure, never as a pending turn to wait for or recover.
 - Attachments are restricted to exact files inside the active workspace.
 - The wrapper rejects likely credentials, symlinks, changed files, changed
   configuration, stale parent sessions, and reused approval tokens.
@@ -65,6 +69,12 @@ provider and browser configuration.
   selection, binds the chosen target's visible state with a fingerprint, and
   harvests with `--no-recover` so it cannot open another tab.
 - Oracle output is advisory; Codex must verify it against current code and tests.
+
+The bundled Oracle runtime is built from reviewed upstream commit
+[`573b6c7d`](https://github.com/steipete/oracle/commit/573b6c7d87e8d2ea9556f2a9596585975017e1de),
+which includes the Extra High/Pro separation from issue #353 and the new
+Advanced → Effort picker support from PR #361. Its tarball is verified by
+SHA-256 before execution.
 
 Read [Privacy](plugins/oracle-advisor/PRIVACY.md) before using the plugin with
 sensitive code or data.

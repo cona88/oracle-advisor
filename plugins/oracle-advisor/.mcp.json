@@ -2,14 +2,12 @@
   "mcpServers": {
     "oracle": {
       "type": "stdio",
-      "command": "npx",
+      "command": "node",
       "args": [
-        "-y",
-        "@steipete/oracle@0.16.1",
-        "oracle-mcp"
+        "./mcp/oracle-mcp-launcher.mjs"
       ],
       "cwd": ".",
-      "startup_timeout_sec": 120,
+      "startup_timeout_sec": 300,
       "tool_timeout_sec": 7200
     },
     "oracle-followup": {

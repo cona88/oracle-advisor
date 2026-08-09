@@ -15,7 +15,12 @@ import {
 import { homedir, tmpdir } from "node:os";
 import path from "node:path";
 
-export const ORACLE_PACKAGE = "@steipete/oracle@0.16.1";
+import {
+  ORACLE_PACKAGE,
+  verifyOraclePackage,
+} from "./oracle-runtime.mjs";
+
+export { ORACLE_PACKAGE } from "./oracle-runtime.mjs";
 export const APPROVAL_TTL_MS = 20 * 60 * 1000;
 
 const MAX_PROMPT_CHARS = 8_000;
@@ -899,6 +904,13 @@ export function metadataMatchesWorkspace(meta, workspaceRoot) {
   );
 }
 
+export function browserPromptWasNotSubmitted(meta) {
+  return (
+    meta?.mode === "browser" &&
+    meta?.browser?.runtime?.promptSubmitted === false
+  );
+}
+
 export async function autoSelectSession(workspaceRoot, env = process.env) {
   await assertNoSymlinkPathComponents(
     oracleHome(env),
@@ -935,6 +947,7 @@ export async function autoSelectSession(workspaceRoot, env = process.env) {
     .filter(
       (meta) =>
         meta.status === "completed" &&
+        !browserPromptWasNotSubmitted(meta) &&
         !childParents.has(meta.id),
     )
     .sort((a, b) => metadataTimestamp(b) - metadataTimestamp(a));
@@ -949,6 +962,7 @@ export async function autoSelectSession(workspaceRoot, env = process.env) {
           id: meta.id,
           status: meta.status,
           completedAt: meta.completedAt,
+          promptSubmitted: meta.browser?.runtime?.promptSubmitted,
         })),
       },
     );
@@ -969,6 +983,7 @@ export async function autoSelectSession(workspaceRoot, env = process.env) {
           mode: meta.mode,
           completedAt: meta.completedAt,
           promptPreview: meta.promptPreview,
+          promptSubmitted: meta.browser?.runtime?.promptSubmitted,
         })),
       },
     );
@@ -983,6 +998,7 @@ export async function autoSelectSession(workspaceRoot, env = process.env) {
       mode: meta.mode,
       completedAt: meta.completedAt,
       promptPreview: meta.promptPreview,
+      promptSubmitted: meta.browser?.runtime?.promptSubmitted,
     })),
   };
 }
@@ -1281,6 +1297,7 @@ export async function runOracleProcess({
   timeoutSeconds,
   onHeartbeat,
 }) {
+  await verifyOraclePackage();
   const invocation = await resolveNpxInvocation(env);
   return new Promise((resolve) => {
     let stdout = "";
@@ -1486,6 +1503,13 @@ async function normalizePreview(input, env) {
   }
 
   const parent = await parentMetadata(sessionId, env);
+  if (browserPromptWasNotSubmitted(parent.meta)) {
+    throw new FollowupError(
+      "BROWSER_PROMPT_NOT_SUBMITTED",
+      "The saved browser session stopped before ChatGPT received a prompt. It is not a pending or continuable Oracle turn; start a fresh consultation after correcting browser model/effort selection.",
+      { sessionId, promptSubmitted: false },
+    );
+  }
   if (sessionId.startsWith("resp_") && !model) {
     throw new FollowupError(
       "MODEL_REQUIRED",
@@ -1564,6 +1588,7 @@ async function normalizePreview(input, env) {
           cwd: parent.meta.cwd,
           completedAt: parent.meta.completedAt,
           promptPreview: parent.meta.promptPreview,
+          promptSubmitted: parent.meta.browser?.runtime?.promptSubmitted,
         }
       : undefined,
     parentMetaPath: parent.path,

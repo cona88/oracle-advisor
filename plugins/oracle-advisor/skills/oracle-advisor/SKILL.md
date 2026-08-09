@@ -39,8 +39,8 @@ For `FOLLOWUP`, also read [followup.md](references/followup.md) before calling a
 5. Establish the exact API provider route with the read-only checks in [operations.md](references/operations.md). A browser route must identify the intended signed-in service and browser-control plan. Fail closed when the route remains ambiguous.
 6. Present the preview and persistence notice, then wait for explicit approval.
 7. After approval, make one unchanged live `consult` call for the four initial modes. For `FOLLOWUP`, call only `oracle_followup` with `operation: "execute"` and the preview token as specified below. Do not silently switch providers or expand files.
-8. If a long call detaches or appears idle, inspect it with the Oracle `sessions` tool. Reattach or read the existing session; do not start a duplicate.
-9. If a browser harvest returns stale PRE_CODE content, an unexpected answer, or content that disagrees with the visible completed tab, use `oracle_recover` before retrying. Call `operation: "inspect"` for the exact saved session/workspace, compare every candidate's state, model, turn count, and `lastAssistantSnippet`, then harvest exactly one unchanged completed target using its `targetId` and fingerprint. Never choose by shared URL, never reuse an old target ID, and never create a new consultation for this recovery.
+8. If a long call detaches or appears idle, inspect it with the Oracle `sessions` tool. First check `browser.runtime.promptSubmitted`: when it is exactly `false`, ChatGPT never received the prompt, so this is a terminal pre-submit failure rather than an unfinished Oracle turn. Do not wait, reattach, harvest, or follow up that session; after correcting browser configuration, prepare a fresh consultation and obtain approval again. When the value is `true`, reattach or read the existing session rather than starting a duplicate. Treat a missing value from older metadata as ambiguous and inspect the other delivery evidence.
+9. If a browser harvest returns stale PRE_CODE content, an unexpected answer, or content that disagrees with the visible completed tab, use `oracle_recover` before retrying—but only for a session whose prompt was submitted. Call `operation: "inspect"` for the exact saved session/workspace, compare every candidate's state, model, turn count, and `lastAssistantSnippet`, then harvest exactly one unchanged completed target using its `targetId` and fingerprint. Never choose by shared URL, never reuse an old target ID, and never create a new consultation for this recovery.
 10. Verify each actionable claim locally. Run proportionate tests or inspections before accepting it.
 11. Report Oracle's verdict, the verified findings, rejected or unresolved advice, and Codex's final recommendation. Label any remaining uncertainty.
 
@@ -60,6 +60,7 @@ Limit normal use to one initial consultation. For an ambiguous decision on a bro
 ## Tool boundaries
 
 - Use `consult` for advice and review.
+- For the current ChatGPT Pro 5/5 UI, use explicit browser inputs `model:"gpt-5.6-sol"` and `browserThinkingTime:"pro"`. Do not use the legacy `chatgpt-pro-heavy` preset when the intended tier is the current Pro effort; `extra-high` means the non-Pro Extra High tier.
 - Use `sessions` only to recover or inspect Oracle runs.
 - Use `oracle_recover` only to rediscover duplicate live browser targets and harvest one explicitly inspected, fingerprint-bound completed answer. It sends no new prompt; successful harvest updates local Oracle session metadata.
 - Use `oracle_followup` only for a preview-bound continuation of a saved session. It must not replace the initial `consult`.

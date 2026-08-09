@@ -11,7 +11,7 @@ import {
   createRecoveryService,
 } from "./oracle-recovery-core.mjs";
 
-const SERVER_VERSION = "0.2.1";
+const SERVER_VERSION = "0.2.2";
 const MAX_INPUT_LINE_BYTES = 1024 * 1024;
 const SUPPORTED_PROTOCOL_VERSIONS = [
   "2025-06-18",

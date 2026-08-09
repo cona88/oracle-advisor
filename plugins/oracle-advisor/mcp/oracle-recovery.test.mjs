@@ -40,7 +40,11 @@ async function temporaryWorkspace(t) {
   return root;
 }
 
-async function createBrowserSession(root, sessionId = SESSION_ID) {
+async function createBrowserSession(
+  root,
+  sessionId = SESSION_ID,
+  { promptSubmitted } = {},
+) {
   const oracleHome = path.join(root, ".oracle-home");
   const sessionDir = path.join(oracleHome, "sessions", sessionId);
   await mkdir(sessionDir, { recursive: true });
@@ -58,6 +62,7 @@ async function createBrowserSession(root, sessionId = SESSION_ID) {
           runtime: {
             tabUrl: CONVERSATION_URL,
             conversationId: "6a6a78ed-08fc-83ec-97ea-44c9cd7c9b95",
+            ...(promptSubmitted === undefined ? {} : { promptSubmitted }),
           },
         },
       },
@@ -240,4 +245,31 @@ test("recovery rejects a session from another workspace", async (t) => {
     (error) =>
       error instanceof FollowupError && error.code === "WORKSPACE_MISMATCH",
   );
+});
+
+test("recovery rejects promptSubmitted=false because no Oracle turn is pending", async (t) => {
+  const root = await temporaryWorkspace(t);
+  const oracleHome = await createBrowserSession(root, SESSION_ID, {
+    promptSubmitted: false,
+  });
+  let oracleCalls = 0;
+  const service = createRecoveryService({
+    env: { ...process.env, ORACLE_HOME_DIR: oracleHome },
+    runOracle: async () => {
+      oracleCalls += 1;
+      return processResult(browserTabsOutput());
+    },
+  });
+
+  await assert.rejects(
+    service.call({
+      operation: "inspect",
+      sessionId: SESSION_ID,
+      workspaceRoot: root,
+    }),
+    (error) =>
+      error instanceof FollowupError &&
+      error.code === "BROWSER_PROMPT_NOT_SUBMITTED",
+  );
+  assert.equal(oracleCalls, 0);
 });

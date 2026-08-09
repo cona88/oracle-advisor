@@ -1,8 +1,14 @@
 # Attribution
 
-Oracle Advisor invokes [`@steipete/oracle`](https://github.com/steipete/oracle) as an external npm dependency.
+Oracle Advisor invokes [`@steipete/oracle`](https://github.com/steipete/oracle)
+from a vendored, checksum-bound package built from upstream commit
+`573b6c7d87e8d2ea9556f2a9596585975017e1de`.
 
-Oracle is Copyright Peter Steinberger and contributors and is distributed under the MIT License. This plugin does not bundle Oracle source code; the Oracle name is used only to identify the upstream integration.
+Oracle is Copyright Peter Steinberger and contributors and is distributed under
+the MIT License. The vendored tarball contains compiled Oracle code plus its
+upstream `LICENSE`; the Oracle name is used only to identify the upstream
+integration. Oracle Advisor remains an independent integration and does not
+claim upstream endorsement.
 
 The v0.2 follow-up workflow was independently implemented after reviewing these open-source projects for design patterns:
 

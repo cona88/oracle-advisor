@@ -590,6 +590,7 @@ test("automatic selection chooses the newest completed leaf in the exact workspa
   await mkdir(path.join(sessions, "older"), { recursive: true });
   await mkdir(path.join(sessions, "newer"), { recursive: true });
   await mkdir(path.join(sessions, "failed"), { recursive: true });
+  await mkdir(path.join(sessions, "not-submitted"), { recursive: true });
   await writeFile(
     path.join(sessions, "older", "meta.json"),
     JSON.stringify({
@@ -626,6 +627,19 @@ test("automatic selection chooses the newest completed leaf in the exact workspa
       options: {},
     }),
   );
+  await writeFile(
+    path.join(sessions, "not-submitted", "meta.json"),
+    JSON.stringify({
+      id: "not-submitted",
+      status: "completed",
+      completedAt: "2026-07-23T00:00:00.000Z",
+      cwd: root,
+      mode: "browser",
+      model: "gpt-5.6-sol",
+      browser: { runtime: { promptSubmitted: false } },
+      options: {},
+    }),
+  );
 
   const selected = await autoSelectSession(root, {
     ...process.env,
@@ -633,6 +647,47 @@ test("automatic selection chooses the newest completed leaf in the exact workspa
   });
   assert.equal(selected.sessionId, "newer");
   assert.equal(selected.selectedBy, "newest-completed-leaf-in-exact-workspace");
+});
+
+test("promptSubmitted=false is a pre-submit failure, not a continuable browser turn", async (t) => {
+  const root = await temporaryWorkspace(t);
+  const oracleHome = path.join(root, ".oracle-home");
+  const sessionDir = path.join(oracleHome, "sessions", "pre-submit-failure");
+  await mkdir(sessionDir, { recursive: true });
+  await writeFile(
+    path.join(sessionDir, "meta.json"),
+    JSON.stringify({
+      id: "pre-submit-failure",
+      status: "error",
+      completedAt: "2026-08-09T00:00:00.000Z",
+      cwd: root,
+      mode: "browser",
+      model: "gpt-5.6-sol",
+      browser: { runtime: { promptSubmitted: false } },
+      options: {},
+    }),
+  );
+  let oracleCalls = 0;
+  const service = createFollowupService({
+    env: { ...process.env, ORACLE_HOME_DIR: oracleHome },
+    runOracle: async () => {
+      oracleCalls += 1;
+      throw new Error("Oracle must not be called for a pre-submit failure.");
+    },
+  });
+
+  await assert.rejects(
+    service.call({
+      operation: "preview",
+      sessionId: "pre-submit-failure",
+      prompt: "Continue this turn.",
+      workspaceRoot: root,
+    }),
+    (error) =>
+      error instanceof FollowupError &&
+      error.code === "BROWSER_PROMPT_NOT_SUBMITTED",
+  );
+  assert.equal(oracleCalls, 0);
 });
 
 test("session, path, secret, and shell-like prompt boundaries fail safely", async (t) => {

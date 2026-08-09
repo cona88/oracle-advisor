@@ -12,11 +12,13 @@
 
 Plugin kết hợp hai phần:
 
-1. MCP chính chủ từ [`steipete/oracle`](https://github.com/steipete/oracle), được pin ở npm `0.16.1`;
-2. MCP local `oracle-followup`, bổ sung phần continuation mà Oracle MCP `0.16.1` chưa expose;
+1. runtime MCP từ [`steipete/oracle`](https://github.com/steipete/oracle), được build và khóa checksum tại commit `573b6c7d87e8d2ea9556f2a9596585975017e1de`;
+2. MCP local `oracle-followup`, bổ sung phần continuation mà Oracle MCP chưa expose;
 3. skill `oracle-advisor`, quy định lúc nào nên tham vấn, cách giới hạn file, mẫu verdict, và cách Codex kiểm chứng lại lời khuyên.
 
-Plugin không fork hoặc nhúng source Oracle. MCP được chạy bằng `npx`, cần Node.js 24 trở lên.
+Plugin nhúng tarball runtime đã build từ source MIT chính chủ, không duy trì fork
+logic riêng của Oracle. Checksum SHA-256 được kiểm tra trước khi chạy; dependency
+runtime vẫn được `npx` cài từ npm và cần Node.js 24 trở lên.
 
 Đây không phải lifecycle hook và không tự động khóa việc code, merge hoặc deploy. Skill có thể tự nhận ra lúc nên chuẩn bị một cuộc tham vấn, nhưng chỉ được chạy dry-run; mọi live call đều cần người dùng duyệt scope và route trong task hiện tại.
 
@@ -65,6 +67,13 @@ Các bảo vệ được tích hợp:
 
 Sau khi một follow-up thành công, Codex dùng `childSessionId` làm parent cho lượt tiếp theo.
 
+Nếu metadata ghi `browser.runtime.promptSubmitted=false`, ChatGPT chưa nhận
+prompt. Đây là lỗi cấu hình/chọn model-effort trước khi submit, không phải một
+lượt Oracle đang chạy hoặc dở dang. Không wait, reattach, harvest hay follow-up
+session đó; sửa cấu hình rồi tạo consultation mới qua preview/approval bình
+thường. `oracle_followup` và `oracle_recover` đều chặn trường hợp này trước khi
+gọi Oracle.
+
 ## Khôi phục browser result khi tab bị trùng
 
 Nếu kết quả harvest cũ, sai mode, hoặc khác câu trả lời đang thấy trong Chrome,
@@ -91,7 +100,20 @@ Oracle dùng API nếu môi trường đã có API key phù hợp; nếu không,
 
 Không ghi API key, cookie, token hoặc credential vào repo hay prompt.
 
-Lần chạy đầu có thể tải và thực thi `@steipete/oracle@0.16.1` từ npm. Pin này cố định package Oracle cấp cao nhất nhưng không phải integrity lock cho toàn bộ dependency tree.
+Với UI ChatGPT mới trong ảnh, route Pro hiện tại là:
+
+- model `gpt-5.6-sol`;
+- `browserThinkingTime: "pro"` tương ứng `Advanced` → `Effort` → `Pro` (5/5);
+- `extra-high` chỉ là Extra High không-Pro (4/5);
+- không dùng preset legacy `chatgpt-pro-heavy` nếu mục tiêu là Pro 5/5 hiện tại.
+
+Mức `pro` fail-closed: nếu Oracle không xác nhận được đúng row Pro trước khi
+submit, run dừng với `promptSubmitted=false` và không phát sinh lượt model.
+
+Tarball runtime local có SHA-256
+`e8643380d2987687282abeb26c9d5c63ba55489b8df6e7cd317033af4cac46e0`.
+Lần chạy đầu có thể tải dependency từ npm; tarball cấp cao nhất đã được đóng gói
+và kiểm tra checksum, nhưng dependency tree chưa phải integrity lock hoàn chỉnh.
 
 ## Nguyên tắc an toàn
 
@@ -105,4 +127,7 @@ Lần chạy đầu có thể tải và thực thi `@steipete/oracle@0.16.1` t�
 
 ## Cập nhật upstream
 
-Phiên bản Oracle nằm trong `.mcp.json`. Khi nâng phiên bản, cập nhật pin, đọc changelog upstream, chạy lại kiểm định plugin và handshake MCP, rồi mở task Codex mới để nạp cấu hình.
+Phiên bản/commit/checksum Oracle nằm trong `mcp/oracle-runtime.mjs` và tarball
+`vendor/`. Khi nâng phiên bản, đọc changelog upstream, build từ SHA cụ thể, cập
+nhật checksum, chạy lại upstream regression, plugin regression và MCP handshake,
+rồi mở task Codex mới để nạp cấu hình.

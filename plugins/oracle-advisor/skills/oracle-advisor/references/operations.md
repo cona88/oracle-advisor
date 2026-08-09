@@ -2,13 +2,19 @@
 
 ## Runtime
 
-This plugin starts the official `@steipete/oracle` MCP server through:
+This plugin starts a checksum-bound `@steipete/oracle` runtime through:
 
 ```text
-npx -y @steipete/oracle@0.16.1 oracle-mcp
+npx -y <ABSOLUTE_PLUGIN_ROOT>/vendor/steipete-oracle-0.17.1-oracle-advisor.573b6c7.tgz oracle-mcp
 ```
 
-It requires Node.js 24 or newer. The top-level Oracle package is pinned, but `npx` can download it on first use and npm may resolve ranged transitive dependencies. Treat this as a convenience pin, not an integrity-locked or fully reproducible supply-chain installation.
+It requires Node.js 24 or newer. The tarball was built from upstream commit
+`573b6c7d87e8d2ea9556f2a9596585975017e1de` and is verified before execution as
+SHA-256 `e8643380d2987687282abeb26c9d5c63ba55489b8df6e7cd317033af4cac46e0`.
+That commit includes issue #353's Extra High/Pro separation and PR #361's
+`Advanced` → `Effort` submenu automation. `npx` can still download ranged
+runtime dependencies on first use, so the transitive tree is not fully
+integrity-locked.
 
 The first MCP launch can access the npm registry and execute downloaded package code. Do not install or run it in an environment where that boundary is not approved.
 
@@ -29,18 +35,24 @@ Do not infer that an API call is free. The MCP dry run may show engine, model, f
 Before any live API call, establish the redacted route outside `consult`:
 
 ```text
-npx -y @steipete/oracle@0.16.1 doctor --providers --models <model>
-npx -y @steipete/oracle@0.16.1 --route --model <model>
+npx -y <ABSOLUTE_PLUGIN_ROOT>/vendor/steipete-oracle-0.17.1-oracle-advisor.573b6c7.tgz doctor --providers --models <model>
+npx -y <ABSOLUTE_PLUGIN_ROOT>/vendor/steipete-oracle-0.17.1-oracle-advisor.573b6c7.tgz --route --model <model>
 ```
 
 Show the user the provider, base host, key source, model, and any available cost estimate. If these remain unknown or conflict with the intended route, do not call the model.
 
-For a subscription-backed ChatGPT browser consultation, use the upstream `chatgpt-pro-heavy` preset when appropriate. Browser automation can be visible or long-running on Windows.
+For the current subscription-backed ChatGPT Pro 5/5 UI, call `consult` with
+`engine:"browser"`, `model:"gpt-5.6-sol"`, and
+`browserThinkingTime:"pro"`. Oracle opens `Advanced` → `Effort`, selects Pro,
+and fails closed before submission if it cannot confirm that tier. `extra-high`
+selects the non-Pro Extra High tier. The legacy `chatgpt-pro-heavy` preset still
+means GPT-5.5 Pro Extended and must not be used as shorthand for the current Pro
+5/5 route. Browser automation can be visible or long-running on Windows.
 
 First-time browser login can be prepared outside an active coding task:
 
 ```text
-npx -y @steipete/oracle@0.16.1 --engine browser --browser-manual-login --browser-keep-browser --browser-input-timeout 120000 -p "HI"
+npx -y <ABSOLUTE_PLUGIN_ROOT>/vendor/steipete-oracle-0.17.1-oracle-advisor.573b6c7.tgz --engine browser --browser-manual-login --browser-keep-browser --browser-input-timeout 120000 -p "HI"
 ```
 
 Do not put credentials or cookies in prompts, repository files, or tool arguments.
@@ -62,8 +74,8 @@ The local `oracle_followup` wrapper always passes `--retain-hours 0`; its previe
 For sensitive work, disclose this persistence before approval and agree on retention first. To inspect and prune old sessions:
 
 ```text
-npx -y @steipete/oracle@0.16.1 status --hours 168
-npx -y @steipete/oracle@0.16.1 status --clear --hours 168
+npx -y <ABSOLUTE_PLUGIN_ROOT>/vendor/steipete-oracle-0.17.1-oracle-advisor.573b6c7.tgz status --hours 168
+npx -y <ABSOLUTE_PLUGIN_ROOT>/vendor/steipete-oracle-0.17.1-oracle-advisor.573b6c7.tgz status --clear --hours 168
 ```
 
 The second command is destructive. Preview with the first command and require explicit user authorization before cleanup. Never delete the whole Oracle home or session tree as a routine step.
@@ -82,9 +94,17 @@ The second command is destructive. Preview with the first command and require ex
 Long browser-backed consultations can legitimately take several minutes. If a call detaches, times out, or appears idle:
 
 1. Query `sessions` with a narrow recent window.
-2. Inspect the matching session or slug.
-3. Reuse its result or recover that run.
-4. Start a new run only when the prior session is confirmed failed or the question materially changed.
+2. Inspect the matching session or slug and read
+   `browser.runtime.promptSubmitted`.
+3. If it is exactly `false`, classify the run as a pre-submit failure: no prompt
+   reached ChatGPT, no Oracle answer is pending, and recovery/follow-up are
+   invalid. Correct the browser model/effort route and prepare a new approved
+   consultation.
+4. If it is `true`, reuse its result or recover that run. If the field is absent
+   in older metadata, inspect conversation URL, turn, and delivery evidence
+   before deciding.
+5. Start a new run only when the prior session is confirmed pre-submit/failed or
+   the question materially changed.
 
 Do not mask partial failures as consensus in multi-model consultations.
 
@@ -117,7 +137,7 @@ For a saved-session continuation, always prefer `oracle_followup` over construct
 
 The wrapper starts follow-ups with explicit API routing. Oracle switches to browser continuation only after it verifies that the parent is a saved browser session. Raw `resp_` IDs require an explicit child API model. Saved browser sessions inherit their existing ChatGPT conversation, private Oracle profile, and model.
 
-Oracle `0.16.1` can emit an abnormal exit warning on clean MCP shutdown on Windows even after successful initialization and calls. Treat this as a known upstream teardown limitation; do not mistake it for a failed completed review, but surface repeated startup/runtime crashes and stop rather than retrying blindly.
+The Oracle MCP can emit an abnormal exit warning on clean shutdown on Windows even after successful initialization and calls. Treat this as a known upstream teardown limitation; do not mistake it for a failed completed review, but surface repeated startup/runtime crashes and stop rather than retrying blindly.
 
 ## External-data boundary
 
