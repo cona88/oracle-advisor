@@ -7,7 +7,10 @@
         "-y",
         "@steipete/oracle@0.16.1",
         "oracle-mcp"
-      ]
+      ],
+      "cwd": ".",
+      "startup_timeout_sec": 120,
+      "tool_timeout_sec": 7200
     },
     "oracle-followup": {
       "type": "stdio",

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Gave the primary Oracle MCP server a 120-second startup window so cold `npx`
+  startup does not leave it pending or absent from a new thread.
+- Gave primary Oracle consultations a 7,200-second tool timeout so browser-model
+  runs lasting roughly 70 minutes can complete without a host-side timeout.
+
 ## 0.2.1
 
 - Added the local `oracle_recover` MCP tool for stale or unexpected browser
